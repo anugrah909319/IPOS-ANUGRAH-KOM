@@ -32,6 +32,9 @@ jobs:
       - name: Siapkan Android SDK
         uses: android-actions/setup-android@v3
 
+      - name: Terima semua lisensi Android SDK
+        run: yes | sdkmanager --licenses
+
       - name: Pasang kebutuhan aplikasi
         run: |
           npm install
@@ -40,13 +43,13 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Bangun APK
+      - name: Bangun APK Android
         run: |
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
 
-      - name: Simpan APK untuk diunduh
+      - name: Simpan APK
         uses: actions/upload-artifact@v4
         with:
           name: ANUGRAH-KOM-APK
