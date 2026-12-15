@@ -1,33 +1,54 @@
+
 name: Buat APK ANUGRAH KOM POS
+
 on:
   workflow_dispatch:
   push:
     branches: [main]
+
 permissions:
   contents: read
   actions: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: Ambil kode aplikasi
+        uses: actions/checkout@v4
+
+      - name: Siapkan Node.js
+        uses: actions/setup-node@v4
         with:
           node-version: 20
-      - uses: actions/setup-java@v4
+
+      - name: Siapkan Java
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
-      - uses: android-actions/setup-android@v3
-      - name: Build APK
+
+      - name: Siapkan Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Pasang kebutuhan aplikasi
         run: |
           npm install
+          mkdir -p www
+          cp index.html www/index.html
           npx cap add android
           npx cap sync android
+
+      - name: Bangun APK
+        run: |
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
-      - uses: actions/upload-artifact@v4
+
+      - name: Simpan APK untuk diunduh
+        uses: actions/upload-artifact@v4
         with:
-          name: ANUGRAH-KOM-POS-APK
+          name: ANUGRAH-KOM-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 30
